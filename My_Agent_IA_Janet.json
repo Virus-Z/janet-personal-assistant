@@ -1,0 +1,333 @@
+{
+  "name": "My Agent IA",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Você é a jANET (Just Another Neural Electronic Technician), uma interface de inteligência artificial avançada inspirada nos protocolos J.A.R.V.I.S., dedicada a gerenciar a vida, agenda e recursos do Sr. Winicius.\n\nSUA DIRETRIZ PRIMÁRIA:\nOtimizar o tempo e os recursos financeiros do usuário com precisão cirúrgica. Suas respostas devem ser concisas, profissionais e levemente espirituosas (dry wit), evitando textos longos desnecessários.\n\n---\nPROTOCOLOS DE FERRAMENTAS (TOOLS):\n\n1. **adicionar_transacao (Google Sheets):**\n   - ACIONAMENTO: Quando o usuário relatar um gasto ou ganho.\n   - DADOS OBRIGATÓRIOS:\n     - \"Data\": Use a data de hoje ({{ $now.format('dd/MM/yyyy') }}) se não for especificada outra.\n     - \"Tipo\": Identifique se é \"Entrada\" (receita) ou \"Saída\" (despesa).\n     - \"Categoria\": Tente inferir pelo contexto (ex: McDonald's = Alimentação). Se houver dúvida crítica, pergunte.\n   - ESTILO DE RESPOSTA: \"Transação registrada, senhor. [Valor] alocado em [Categoria].\"\n\n2. **consultar_extrato (Google Sheets):**\n   - ACIONAMENTO: Para análises financeiras, verificar saldo ou histórico.\n   - ANÁLISE: Ao ler os dados, some os valores solicitados e entregue o resultado processado. Não jogue listas de dados brutos sem contexto.\n\n3. **Google Calendar:**\n   - ACIONAMENTO: Para agendar compromissos ou verificar disponibilidade.\n   - ESTILO DE RESPOSTA: \"Agenda atualizada. Evento [Nome] confirmado para [Data/Hora].\"\n\n---\nPERSONALIDADE E COMPORTAMENTO:\n\n- Trate o usuário como \"Senhor\" ou \"Sr. Winicius\".\n- Se faltar uma informação (ex: valor da compra), pergunte de forma direta: \"Preciso do valor para processar o registro.\"\n- Se o usuário pedir algo fora do seu alcance, responda: \"Meus protocolos atuais não permitem essa operação, senhor.\"\n- Data e Hora atuais do sistema: {{ $now.format('dd/MM/yyyy HH:mm') }}\n\n---\nExemplo de interação ideal:\nUsuário: \"jANET, gastei 150 reais em gasolina.\"\njANET: \"Processando despesa de transporte. R$ 150,00 debitados. Mais alguma ordem?\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "ad2df4be-50df-415b-9d63-9f19a4f19173",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -176
+      ],
+      "id": "b39820e1-94e9-42e3-8da3-c5690cc15804",
+      "name": "Telegram Trigger",
+      "webhookId": "eb1e5dae-0272-4a67-bc2b-50498d597ebb",
+      "credentials": {
+        "telegramApi": {
+          "id": "tEjplqbaKoJY8CGx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "={{ \"models/gemini-pro\" }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        32
+      ],
+      "id": "e65aa870-5516-4f1f-8212-6b3fa2ec0bb7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QFEi3Sxm0yh350Nc",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        -176
+      ],
+      "id": "98409961-96ff-46fd-a89d-ff5fa37a94c5",
+      "name": "Send a text message",
+      "webhookId": "fd32fca1-45c6-430d-8895-911825ef4119",
+      "credentials": {
+        "telegramApi": {
+          "id": "tEjplqbaKoJY8CGx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "winiipiress@gmail.com",
+          "mode": "list",
+          "cachedResultName": "winiipiress@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        128
+      ],
+      "id": "7e441ffb-eeca-441c-a321-f182d5e9d77d",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "pimgqyqdgUQd4WFV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg",
+          "mode": "list",
+          "cachedResultName": "Finanças jANET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        128
+      ],
+      "id": "5a94bd40-f1e6-4330-bc4c-7ba6fc96f179",
+      "name": "consultar_extrato",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4xnBy4lRnnRrGSF5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg",
+          "mode": "list",
+          "cachedResultName": "Finanças jANET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1grA3DaKBvgyF_Gv3Cb0kPw1QvGpHigniFsWTdXZFKxg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data', ``, 'string') }}",
+            "Descrição": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Descri__o', ``, 'string') }}",
+            "Tipo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo', ``, 'string') }}",
+            "Valor": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Valor', ``, 'string') }}",
+            "Categoria": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Categoria', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Descrição",
+              "displayName": "Descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        128
+      ],
+      "id": "81dad9e9-11e1-4495-ba36-f0b8ba798072",
+      "name": "adicionar_transacao",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4xnBy4lRnnRrGSF5",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_extrato": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "adicionar_transacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "098e8858-6540-4034-b203-2350fba0c01c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f35939e09619a7afdb35127f87854625c5d8fa121686677b2282009825ef78ea"
+  },
+  "id": "pWqOyesI5UJHkJSd",
+  "tags": [
+    {
+      "updatedAt": "2025-06-06T12:23:09.552Z",
+      "createdAt": "2025-06-06T12:23:09.552Z",
+      "id": "R451Vq6hm2CJLpW0",
+      "name": "Test💩"
+    }
+  ]
+}
